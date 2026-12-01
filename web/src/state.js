@@ -112,12 +112,19 @@ export function resetAssessment({ kind = '최초', reason = '', keepSite = true 
     interviews: [], checklist: null, checklistOriginal: null, checklistSite: null, checklistExample: false,
     riskOriginal: null, riskExample: '', riskPhotoIds: [], riskPhotoNames: [], riskEvaluated: 0, work: '', zone: '',
     answers: {}, edits: {}, rows: [], checkIndex: 0, assess: blankAssess(kind, reason), site,
+    lawPicks: null, lawPicksFor: '',
   })
 }
 
+/** 이 기기의 기록을 모두 지우고 처음 상태로: 저장값, 화면 메모리, 사진까지 */
 export function wipeAll() {
   localStorage.removeItem(KEY)
-  Object.assign(state, initial())
+  localStorage.removeItem('ra.savedAt')
+  const fresh = initial()
+  for (const k of Object.keys(state)) if (!(k in fresh)) delete state[k]
+  Object.assign(state, fresh)
+  Object.assign(ui, { savedAt: null, reports: [], attendance: [], shareError: '', syncing: false })
+  try { indexedDB.deleteDatabase('ra-photos') } catch { /* 사진 저장소가 없음 */ }
 }
 
 // ---------------- 함께 쓰는 기록 (현장 코드) ----------------
