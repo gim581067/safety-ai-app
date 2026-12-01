@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import ResetSheet from './ResetSheet.vue'
 import { useRoute } from 'vue-router'
 import { state, ui } from '../state.js'
 import { isOverdue } from '../hazard.js'
@@ -20,6 +21,7 @@ const counts = computed(() => ({
   reports: ui.reports.filter((r) => r.status === '새것').length,
 }))
 const site = computed(() => state.site || state.records[0]?.site)
+const askReset = ref(false)
 </script>
 
 <template>
@@ -43,6 +45,8 @@ const site = computed(() => state.site || state.records[0]?.site)
       <router-link to="/notify">알림 설정</router-link>
       <router-link to="/share">다른 기기·백업</router-link>
       <router-link to="/rule">실시규정</router-link>
+      <button type="button" class="dside-reset" @click="askReset = true">처음부터 다시</button>
     </div>
+    <ResetSheet v-if="askReset" @close="askReset = false" />
   </aside>
 </template>
