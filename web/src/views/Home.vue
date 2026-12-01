@@ -10,6 +10,8 @@ import Sheet from '../components/Sheet.vue'
 import { state, ui, stage, pullShared, toast } from '../state.js'
 import { loadExample } from '../flow.js'
 import { dueText, isOverdue, timeAgo, todayISO, dayLabel } from '../hazard.js'
+import SixSteps from '../components/SixSteps.vue'
+import { HOME, TOTAL } from '../steps.js'
 
 const router = useRouter()
 const askName = ref(false)
@@ -23,19 +25,19 @@ const firstTime = computed(() => !started.value && !state.records.length)
 const s = computed(() => stage.value)
 const headline = computed(() => {
   const st = s.value
-  if (st.step === 1) return '작업을 고르면\n평가를 시작해요'
-  if (st.step === 2 && st.total) return `현장 점검 ${st.total}개 중\n${st.done}개 했어요`
-  if (st.step === 2) return '점검 항목을\n만들 차례예요'
-  if (st.step === 3) return '점검이 끝났어요\nAI 초안을 만들어요'
+  if (st.step === 1) return '1단계 사업장 정보부터\n시작해요'
+  if (st.step === 3) return '3단계 체크리스트를\n만들 차례예요'
+  if (st.step === 4) return `체크리스트 ${st.total}개 중\n${st.done}개 점검했어요`
+  if (st.to === '/assess/risk') return '점검이 끝났어요\n5단계 현장 위험 평가를 해요'
   const fix = state.rows.filter((r) => r.판정 !== '하').length
   return `위험요인 ${state.rows.length}개 중\n${fix}개는 고쳐야 해요`
 })
 const pct = computed(() => {
   const st = s.value
-  if (st.total) return Math.round(((st.step - 1) + st.done / st.total) / 4 * 100)
-  return Math.round((st.step - 1) / 4 * 100)
+  if (st.total) return Math.round(((st.step - 1) + st.done / st.total) / TOTAL * 100)
+  return Math.round((st.step - 1) / TOTAL * 100)
 })
-const ctaLabel = computed(() => ({ 1: '작업 고르기', 2: s.value.total ? '이어서 점검하기' : '점검 항목 만들기', 3: 'AI 초안 만들기', 4: '판정 확인하기' })[s.value.step])
+const ctaLabel = computed(() => (s.value.step === 4 ? '이어서 점검하기' : s.value.step === 5 && s.value.to === '/assess/result' ? '판정 확인하기' : `${s.value.name.slice(2)} 하기`))
 
 const todo = computed(() => state.actions.filter((a) => a.status !== 'done')
   .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')))
@@ -74,12 +76,12 @@ async function example() {
       <router-link to="/notify" class="icon-btn" aria-label="알림 설정"><span class="ms">notifications</span></router-link>
     </header>
 
-    <!-- 처음 온 사람 -->
+    <!-- 처음 온 사람: 원래 앱 홈 글 그대로 -->
     <template v-if="firstTime">
-      <section class="head" style="padding-top: 28px">
-        <div class="eyebrow">위험성평가 도우미</div>
-        <h1>작은 사업장도{{ '\n' }}위험성평가를 쉽게</h1>
-        <p>작업을 고르고 현장을 점검하면 AI가 위험요인을 찾아 판정 초안을 만들어요. 그 뒤 조치, 근로자 공유, 다시 평가까지 한 기록으로 이어져요.</p>
+      <section class="head" style="padding-top: 24px">
+        <div class="eyebrow">{{ HOME.title }}</div>
+        <h1>{{ HOME.sub }}</h1>
+        <p>{{ HOME.body }}</p>
       </section>
       <div class="pad" style="margin-top: 20px; display: flex; flex-direction: column; gap: 8px">
         <router-link to="/assess/site" class="btn">시작하기</router-link>
@@ -88,20 +90,16 @@ async function example() {
       <div class="band" style="margin-top: 28px"></div>
       <section class="sec">
         <div class="sec-head"><h2>이렇게 진행돼요</h2></div>
-        <div class="row plain"><span class="ms lead-icon">checklist</span><span class="main"><span class="t">작업 고르기</span><span class="s">업종과 하는 일을 고르면 관련 법령을 찾아요</span></span></div>
-        <div class="row plain"><span class="ms lead-icon">photo_camera</span><span class="main"><span class="t">현장 점검</span><span class="s">점검 항목에 있어요·없어요로 답하고 사진을 남겨요</span></span></div>
-        <div class="row plain"><span class="ms lead-icon">auto_awesome</span><span class="main"><span class="t">AI 초안과 판정</span><span class="s">위험성은 판단표로 계산하고, 사람이 확인해 고쳐요</span></span></div>
-        <div class="row plain"><span class="ms lead-icon">description</span><span class="main"><span class="t">보고서와 조치</span><span class="s">엑셀 보고서를 받고, 고친 사진으로 조치를 끝내요</span></span></div>
+        <SixSteps />
       </section>
       <div class="band"></div>
       <section class="sec">
         <div class="sec-head"><h2>알아두세요</h2></div>
-        <p class="pad cap" style="font-size: 14px; color: var(--text-2); line-height: 1.7; margin: 4px 0 0">
-          AI 결과는 참고용 초안이에요. 최종 판단은 사업주와 안전 전문가가 확인해 주세요.<br>
-          얼굴이 나오거나 회사 내부 정보가 담긴 사진은 올리지 마세요.<br>
-          무료 AI를 함께 써서 한 사람이 하루에 쓸 수 있는 횟수가 정해져 있어요.
-        </p>
+        <ul class="pad" style="margin: 4px 0 0; padding-left: 40px; font-size: 15px; color: var(--text-2); line-height: 1.8">
+          <li v-for="(n, k) in HOME.notes" :key="k"><template v-if="n.length === 3">{{ n[0] }}<strong style="color: var(--text)">{{ n[1] }}</strong>{{ n[2] }}</template><template v-else>{{ n[0] }}</template></li>
+        </ul>
       </section>
+      <p class="foot">{{ HOME.source }}</p>
     </template>
 
     <!-- 진행 중 -->
@@ -142,6 +140,13 @@ async function example() {
       </nav>
     </template>
 
+    <template v-if="started">
+      <div class="band" style="margin: 0"></div>
+      <section class="sec">
+        <div class="sec-head"><h2>이렇게 진행돼요</h2><span class="cap num">{{ s.step }}/{{ TOTAL }}</span></div>
+        <SixSteps :current="s.step" />
+      </section>
+    </template>
     <TabBar />
 
     <Sheet v-if="askName" title="사업장 이름" @close="askName = false">

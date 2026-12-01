@@ -5,6 +5,8 @@ import Risk from '../../components/Risk.vue'
 import { state, ui, stage, pullShared, toast } from '../../state.js'
 import { loadExample } from '../../flow.js'
 import { dueText, isOverdue, todayISO, dayLabel, timeAgo, hazard } from '../../hazard.js'
+import SixSteps from '../../components/SixSteps.vue'
+import { HOME, TOTAL } from '../../steps.js'
 
 const router = useRouter()
 const busy = ref(false)
@@ -19,18 +21,12 @@ const fresh = computed(() => ui.reports.filter((r) => r.status === '새것').sli
 const tbm = computed(() => state.tbm[todayISO()])
 const last = computed(() => state.records[0])
 const headline = computed(() => {
-  if (firstTime.value) return '작은 사업장도 위험성평가를 쉽게'
+  if (firstTime.value) return HOME.title
   if (overdue.value) return `기한이 지난 조치가 ${overdue.value}개 있어요`
   if (todo.value.length) return `고칠 것 ${todo.value.length}개가 남았어요`
   if (started.value) return `${state.assess.kind}평가를 하고 있어요`
   return '지금은 할 일을 다 했어요'
 })
-const STEPS = ['작업', '현장 점검', '판정', '보고서']
-const stepLabel = (i) => {
-  const s = stage.value
-  if (i + 1 === 2 && s.step === 2 && s.total) return `현장 점검 ${s.done}/${s.total}`
-  return STEPS[i]
-}
 const tasks = computed(() => (state.site?.주요작업 || []).join(', '))
 async function example() {
   busy.value = true
@@ -55,12 +51,23 @@ async function example() {
     <div class="dgrid">
       <div class="dcol-main">
         <section v-if="firstTime" class="dcard pad-in">
-          <p style="margin: 0; font-size: 15px; line-height: 1.7; color: var(--text-2)">작업을 고르고 현장을 점검하면 AI가 위험요인을 찾아 판정 초안을 만들어요. 위험성은 판단표로 계산하고 사람이 확인해 고쳐요. 그 뒤 조치, 근로자 공유, 다시 평가까지 한 기록으로 이어져요.</p>
+          <div style="font-size: 18px; font-weight: 700; line-height: 1.5">{{ HOME.sub }}</div>
+          <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.7; color: var(--text-2)">{{ HOME.body }}</p>
           <div style="display: flex; gap: 8px; margin-top: 16px">
             <router-link to="/assess/site" class="dbtn primary">시작하기</router-link>
             <button type="button" class="dbtn" :disabled="busy" @click="example">{{ busy ? '불러오는 중' : '예시로 둘러보기' }}</button>
           </div>
-          <p class="cap" style="margin: 16px 0 0">AI 결과는 참고용 초안이에요. 얼굴이나 회사 내부 정보가 담긴 사진은 올리지 마세요. 무료 AI를 함께 써서 한 사람이 하루에 쓸 수 있는 횟수가 정해져 있어요.</p>
+          </section>
+        <section v-if="firstTime || started" class="dcard" aria-label="이렇게 진행돼요">
+          <div class="dcard-head"><h2>이렇게 진행돼요</h2><span v-if="started" class="cap num">{{ stage.step }}/{{ TOTAL }}</span></div>
+          <SixSteps grid :current="started ? stage.step : 0" />
+        </section>
+        <section v-if="firstTime" class="dcard pad-in" aria-label="알아두세요">
+          <h2 style="margin: 0 0 8px; font-size: 17px">알아두세요</h2>
+          <ul style="margin: 0; padding-left: 20px; font-size: 15px; color: var(--text-2); line-height: 1.8">
+            <li v-for="(n, k) in HOME.notes" :key="k"><template v-if="n.length === 3">{{ n[0] }}<strong style="color: var(--text)">{{ n[1] }}</strong>{{ n[2] }}</template><template v-else>{{ n[0] }}</template></li>
+          </ul>
+          <p class="cap" style="margin: 12px 0 0">{{ HOME.source }}</p>
         </section>
 
         <section v-if="started" class="dcard pad-in" aria-label="진행 중인 평가" style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px">
@@ -69,12 +76,7 @@ async function example() {
             <div style="font-size: 18px; font-weight: 700; margin-top: 4px">{{ tasks || '작업을 아직 고르지 않았어요' }}</div>
             <div class="cap" style="margin-top: 4px">{{ ui.savedAt ? `${timeAgo(ui.savedAt)} 저장 · ${stage.name}` : stage.name }}</div>
           </div>
-          <ol class="dsteps-inline dsteps" style="margin: 0; padding: 0" aria-label="진행 단계">
-            <template v-for="(s, i) in STEPS" :key="s">
-              <li v-if="i" class="sep" aria-hidden="true"></li>
-              <li :class="{ done: i + 1 < stage.step, cur: i + 1 === stage.step }"><span v-if="i + 1 < stage.step" class="ms">check</span>{{ stepLabel(i) }}</li>
-            </template>
-          </ol>
+          <div class="num" style="font-size: 14px; color: var(--text-2)">{{ stage.step }}/{{ TOTAL }} 단계{{ stage.total ? ` · 점검 ${stage.done}/${stage.total}` : '' }}</div>
           <router-link :to="stage.to" class="dbtn soft">이어서 하기</router-link>
         </section>
 
@@ -102,7 +104,7 @@ async function example() {
         </section>
       </div>
 
-      <div class="dcol-side">
+      <div v-if="!firstTime" class="dcol-side">
         <section class="dcard" aria-label="근로자 제보">
           <div class="dcard-head"><h2>새 근로자 제보 <span class="num">{{ fresh.length }}</span></h2><router-link to="/print/qr">QR 인쇄</router-link></div>
           <router-link v-for="r in fresh.slice(0, 3)" :key="r.id" to="/inbox" class="row">

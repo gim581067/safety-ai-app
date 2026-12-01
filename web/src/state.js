@@ -181,12 +181,11 @@ export async function adoptSite(code, token) {
 // ---------------- 계산 ----------------
 
 export const stage = computed(() => {
-  // 평가가 어디까지 왔는지 (홈 "이어서 하기")
-  if (state.riskOriginal) return { step: 4, name: '판정·보고서', to: '/assess/result' }
-  if (!state.site) return { step: 1, name: '작업 고르기', to: '/assess/site' }
-  if (!state.checklist) return { step: 2, name: '점검 항목 만들기', to: '/assess/checklist' }
+  // 평가가 원래 6단계 중 어디까지 왔는지 (홈 "이어서 하기")
+  if (state.riskOriginal) return { step: 5, name: '5 현장 위험 평가 (판정 확인)', to: '/assess/result' }
+  if (!state.site) return { step: 1, name: '1 사업장 정보', to: '/assess/site' }
+  if (!state.checklist) return { step: 3, name: '3 체크리스트 만들기', to: '/assess/checklist' }
   const done = state.checklist.filter((c) => c.결과).length
-  if (!state.riskOriginal && done < state.checklist.length) return { step: 2, name: '현장 점검', to: '/assess/check', done, total: state.checklist.length }
-  if (!state.riskOriginal) return { step: 3, name: 'AI 초안', to: '/assess/risk' }
-  return { step: 4, name: '보고서', to: '/assess/result' }
+  if (done < state.checklist.length) return { step: 4, name: '4 체크리스트 점검', to: '/assess/check', done, total: state.checklist.length }
+  return { step: 5, name: '5 현장 위험 평가', to: '/assess/risk' }
 })

@@ -1,9 +1,12 @@
 <script setup>
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { isDesk } from '../desk.js'
+import { STEPS, TOTAL } from '../steps.js'
+// step: { kind: '최초평가', n: 1~6 } → 원래 앱의 6단계 표시
 const props = defineProps({ title: String, back: { type: [Boolean, String], default: true }, step: Object, left: Boolean })
 const router = useRouter()
-const STEPS = ['작업', '현장 점검', '판정', '보고서']
+const cur = computed(() => (props.step ? STEPS[props.step.n - 1] : null))
 function goBack() {
   if (typeof props.back === 'string') router.push(props.back)
   else if (window.history.state?.back) router.back()
@@ -14,18 +17,19 @@ function goBack() {
   <header class="top">
     <button v-if="back" class="icon-btn" type="button" aria-label="뒤로" @click="goBack"><span class="ms">arrow_back_ios_new</span></button>
     <div class="title" :class="{ left: left || !back }"><slot name="title">{{ isDesk && step ? `평가 › ${step.kind}` : title }}</slot></div>
-    <ol v-if="isDesk && step" class="dsteps" aria-label="진행 단계">
-      <template v-for="(s, i) in STEPS" :key="s">
-        <li v-if="i" class="sep" aria-hidden="true"></li>
-        <li :class="{ done: i + 1 < step.n, cur: i + 1 === step.n }" :aria-current="i + 1 === step.n ? 'step' : undefined">
-          <span v-if="i + 1 < step.n" class="ms" aria-hidden="true">check</span>{{ i + 1 >= step.n ? `${i + 1} ` : '' }}{{ s }}
-        </li>
-      </template>
-    </ol>
     <slot name="right" />
   </header>
-  <div v-if="step" class="stepbar">
-    <div class="row"><span class="kind">{{ step.kind }}</span><span class="num">{{ step.n }}/{{ step.total || 4 }}</span></div>
-    <div class="line"><span :style="{ width: (step.n / (step.total || 4)) * 100 + '%' }"></span></div>
-  </div>
+  <template v-if="step">
+    <!-- 휴대폰: 지금 단계 이름 + n/6 + 진행선 -->
+    <div class="stepbar">
+      <div class="row"><span><span class="kind">{{ step.kind }}</span> · {{ cur.n }} {{ cur.name }}</span><span class="num">{{ cur.n }}/{{ TOTAL }}</span></div>
+      <div class="line"><span :style="{ width: (cur.n / TOTAL) * 100 + '%' }"></span></div>
+    </div>
+    <!-- 컴퓨터: 6단계 전체 -->
+    <ol class="dsteps6" aria-label="진행 단계">
+      <li v-for="s in STEPS" :key="s.n" :class="{ done: s.n < cur.n, cur: s.n === cur.n }" :aria-current="s.n === cur.n ? 'step' : undefined">
+        <router-link :to="s.to"><span class="no">{{ s.n < cur.n ? '' : s.n }}<span v-if="s.n < cur.n" class="ms" aria-hidden="true">check</span></span>{{ s.name }}</router-link>
+      </li>
+    </ol>
+  </template>
 </template>

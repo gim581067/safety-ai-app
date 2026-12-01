@@ -1,11 +1,14 @@
 <script setup>
+import { STEPS, DRAFT_NOTE } from '../steps.js'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TopBar from '../components/TopBar.vue'
 import Cta from '../components/Cta.vue'
 import Sheet from '../components/Sheet.vue'
 import PhotoPicker from '../components/PhotoPicker.vue'
-import { state, toast } from '../state.js'
+import { state, ui, toast } from '../state.js'
+import AiTag from '../components/AiTag.vue'
+import { photoStore, small } from '../photos.js'
 import { api, saveBlob } from '../api.js'
 import { todayISO } from '../hazard.js'
 
@@ -33,6 +36,26 @@ const current = computed(() => {
   if (r.결과) return OPTIONS.find((o) => o.value === r.결과)
   return r.모름 ? OPTIONS[3] : null
 })
+// AI는 사진을 보고 '제안'만 한다. 고르는 것은 사람이 '이대로 고르기'를 눌러야 한다.
+const looking = ref(false)
+const AI_TO = { 있음: 'yes', 없음: 'no', 모름: 'unk' }
+const AI_LABEL = { 있음: '있어요', 없음: '없어요', 모름: '모르겠어요' }
+async function aiLook() {
+  const r = item.value
+  const id = (r.사진 || [])[0]
+  if (!id) { toast('사진을 먼저 찍어 주세요.'); return }
+  looking.value = true
+  try {
+    const res = await api.post('/api/ai/check-photo', { photo: await small(await photoStore.get(id)), item: r.항목 })
+    r.AI제안 = { answer: res.answer, sentence: res.sentence }
+    ui.remaining = res.remaining
+  } catch (e) { toast(e.message) } finally { looking.value = false }
+}
+function takeAi() {
+  const o = OPTIONS.find((x) => x.id === AI_TO[item.value.AI제안.answer])
+  if (o) pick(o)
+  if (!item.value.메모 && item.value.AI제안.sentence) item.value.메모 = item.value.AI제안.sentence
+}
 function pick(o) {
   const r = item.value
   r.결과 = o.value
@@ -62,7 +85,7 @@ async function download() {
 
 <template>
   <main class="page has-cta">
-    <TopBar title="현장 점검" back="/assess/checklist" :step="{ kind: state.assess.kind + '평가', n: 2 }">
+    <TopBar title="체크리스트 점검" back="/assess/checklist" :step="{ kind: state.assess.kind + '평가', n: 4 }">
       <template #right><button type="button" class="icon-btn" aria-label="전체 항목 보기" @click="showAll = true"><span class="ms">list</span></button></template>
     </TopBar>
 
@@ -70,7 +93,8 @@ async function download() {
 
     <template v-else>
       <section class="head">
-        <div class="eyebrow num" style="color: var(--text-3); font-weight: 500">점검 {{ i + 1 }} / {{ list.length }}</div>
+        <p v-if="i === 0" class="cap" style="margin: 0 0 10px; font-size: 14px">{{ STEPS[3].lead }}</p>
+        <div class="eyebrow num" style="color: var(--text-3); font-weight: 500">점검 {{ i + 1 }} / {{ list.length }} · 확인한 항목 {{ done }}개 · 부적합 {{ bad }}개</div>
         <h1>{{ item.항목 }}</h1>
       </section>
 
@@ -79,6 +103,13 @@ async function download() {
       </div>
       <PhotoPicker v-model="photos" :max="4" label="사진 찍기" />
       <p class="pad cap" style="margin: 0 0 8px">얼굴이 나오거나 회사 내부 정보가 담긴 사진은 올리지 마세요.</p>
+      <div v-if="photos.length" class="pad" style="margin-bottom: 4px">
+        <div v-if="item.AI제안" style="background: var(--blue-softer); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: center">
+          <span style="flex: 1; min-width: 0"><AiTag label="AI 제안" /> <strong>{{ AI_LABEL[item.AI제안.answer] }}</strong><span style="display: block; font-size: 14px; color: var(--text-2); margin-top: 2px">{{ item.AI제안.sentence }}</span></span>
+          <button type="button" class="btn xs" @click="takeAi">이대로 고르기</button>
+        </div>
+        <button v-else type="button" class="btn line sm" :disabled="looking || !ui.meta?.hasAiKey" @click="aiLook"><span v-if="looking" class="spin"></span><span v-else class="ms">auto_awesome</span>AI로 사진 보기</button>
+      </div>
 
       <div class="field">
         <span class="label">현장에서 확인한 결과</span>

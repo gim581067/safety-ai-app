@@ -1,4 +1,5 @@
 <script setup>
+import { STEPS, DRAFT_NOTE } from '../steps.js'
 import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import TopBar from '../components/TopBar.vue'
@@ -84,12 +85,12 @@ function finish() {
 
 <template>
   <main class="page has-cta">
-    <TopBar title="보고서" back="/assess/result" :step="{ kind: state.assess.kind + '평가', n: 4 }" />
+    <TopBar title="보고서 다운로드" back="/assess/result" :step="{ kind: state.assess.kind + '평가', n: 6 }" />
     <div v-if="!rows.length" class="empty"><span class="ms">description</span>먼저 판정을 만들어 주세요.<br><router-link to="/assess/risk" class="link">AI 초안 만들기</router-link></div>
     <template v-else>
       <section class="head">
-        <h1>보고서를 확인하고{{ '\n' }}평가를 마쳐요</h1>
-        <p>평가·조치·이행 결과가 이 기록 하나에 쌓여요. 파일은 제출·인쇄할 때만 받으면 돼요.</p>
+        <h1>{{ STEPS[5].name }}</h1>
+        <p>{{ STEPS[5].lead }}</p>
       </section>
 
       <div v-if="empty.length" class="notice">
@@ -148,6 +149,7 @@ function finish() {
       <button type="button" class="row" @click="showIn = true">
         <span class="ms lead-icon">info</span><span class="main"><span class="t">엑셀에 들어가는 것</span></span><span class="ms chev">chevron_right</span>
       </button>
+      <p class="foot">AI 결과는 참고용 초안입니다. 최종 판단은 사업주와 안전 전문가가 확인하고 서명해 주세요.</p>
       <div class="notice gray"><span class="ms">lock</span>면담 기록지와 참여 명단 시트에는 근로자 이름·서명이 들어가요. 게시하거나 회의에서 나눌 때는 이 두 시트를 빼 주세요.</div>
     </template>
 

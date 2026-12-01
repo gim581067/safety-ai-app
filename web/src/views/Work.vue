@@ -1,4 +1,5 @@
 <script setup>
+import { STEPS, DRAFT_NOTE } from '../steps.js'
 import { clone } from '../hazard.js'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -102,11 +103,12 @@ function confirmReset() {
 
 <template>
   <main class="page has-cta">
-    <TopBar title="작업 고르기" back="/" :step="{ kind: state.assess.kind + '평가', n: 1 }" />
+    <TopBar title="사업장 정보" back="/" :step="{ kind: state.assess.kind + '평가', n: 1 }" />
     <section class="head">
-      <h1>어떤 작업을 평가할까요?</h1>
-      <p>여러 개 골라도 돼요</p>
+      <h1>{{ STEPS[0].name }}</h1>
+      <p>{{ STEPS[0].lead }}</p>
     </section>
+    <div class="sec-head" style="padding-top: 4px"><h2>어떤 작업을 평가할까요?</h2><span class="cap">여러 개 골라도 돼요</span></div>
 
     <div class="field">
       <label for="oneline">하는 일을 한 줄로 적으면 AI가 작업을 찾아 드려요</label>
@@ -179,6 +181,7 @@ function confirmReset() {
       <span class="r num">{{ state.interviews.length ? `${state.interviews.length}건` : '' }}</span><span class="ms chev">chevron_right</span>
     </router-link>
 
+    <p class="foot">{{ DRAFT_NOTE }}</p>
     <Cta>
       <button type="button" class="btn" :disabled="!rows.length" @click="next">{{ rows.length ? `${rows.length}개 작업 평가하기` : '작업을 골라 주세요' }}</button>
     </Cta>

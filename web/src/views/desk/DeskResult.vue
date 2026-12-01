@@ -20,7 +20,7 @@ async function answer(no, value) {
   state.answers = { ...state.answers, [no]: value }
   try { await recompute() } catch (e) { toast(e.message) }
 }
-const STEPS = ['작업', '현장 점검', '판정', '보고서']
+import { STEPS as SIX } from '../../steps.js'
 </script>
 
 <template>
@@ -30,13 +30,10 @@ const STEPS = ['작업', '현장 점검', '판정', '보고서']
         <div class="date">평가 › {{ state.assess.kind }}평가 · {{ dayLabel(state.assess.startedAt.slice(0, 10), false) }} 시작</div>
         <h1>{{ state.rows.length ? `위험요인 ${state.rows.length}개 중 ${fix}개는 고쳐야 해요` : '아직 판정이 없어요' }}</h1>
       </div>
-      <ol class="dsteps" style="margin: 0; padding: 0" aria-label="진행 단계">
-        <template v-for="(s, i) in STEPS" :key="s">
-          <li v-if="i" class="sep" aria-hidden="true"></li>
-          <li :class="{ done: i < 2, cur: i === 2 }"><span v-if="i < 2" class="ms">check</span>{{ i >= 2 ? `${i + 1} ` : '' }}{{ s }}</li>
-        </template>
-      </ol>
     </header>
+    <ol class="dsteps6 dcard" style="display: grid; margin: 0 0 20px; padding: 0 12px; border-radius: 14px" aria-label="진행 단계">
+      <li v-for="s in SIX" :key="s.n" :class="{ done: s.n < 5, cur: s.n === 5 }"><router-link :to="s.to"><span class="no">{{ s.n < 5 ? '' : s.n }}<span v-if="s.n < 5" class="ms" aria-hidden="true">check</span></span>{{ s.name }}</router-link></li>
+    </ol>
 
     <div v-if="!state.riskOriginal" class="dcard empty"><span class="ms">fact_check</span>아직 판정이 없어요.<br><router-link to="/assess/risk" class="link">AI 초안 만들기</router-link></div>
     <template v-else>

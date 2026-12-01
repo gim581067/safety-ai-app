@@ -1,4 +1,5 @@
 <script setup>
+import { STEPS, DRAFT_NOTE } from '../steps.js'
 import { clone } from '../hazard.js'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -116,12 +117,13 @@ const mustSee = computed(() => rows.value.flatMap((r) => {
 
 <template>
   <main class="page has-cta">
-    <TopBar title="AI 초안" back="/assess/check" :step="{ kind: state.assess.kind + '평가', n: 3 }" />
+    <TopBar title="현장 위험 평가" back="/assess/check" :step="{ kind: state.assess.kind + '평가', n: 5 }" />
 
     <template v-if="!running">
       <section class="head">
-        <h1>{{ state.riskOriginal ? '판정 초안이 있어요' : '현장 상황을 알려 주세요' }}</h1>
-        <p>점검 {{ (state.checklist || []).length }}개 · 사진 {{ state.riskPhotoIds.length + (withCheckPhotos ? checkPhotos.length : 0) }}장 · 면담 {{ state.interviews.length }}건 · 법령 {{ lawCount }}조항</p>
+        <h1>{{ STEPS[4].name }}</h1>
+        <p>{{ STEPS[4].lead }}</p>
+        <p class="cap" style="margin-top: 6px">점검 {{ (state.checklist || []).length }}개 · 사진 {{ state.riskPhotoIds.length + (withCheckPhotos ? checkPhotos.length : 0) }}장 · 면담 {{ state.interviews.length }}건 · 법령 {{ lawCount }}조항</p>
       </section>
       <div v-if="state.riskExample" class="notice gray"><span class="ms">info</span>가상의 제조업 사업장 예시 결과예요. 예시 작업 상황: {{ state.riskExample }}</div>
 

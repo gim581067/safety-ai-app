@@ -1,4 +1,5 @@
 <script setup>
+import { STEPS, DRAFT_NOTE } from '../steps.js'
 import { reactive, computed } from 'vue'
 import TopBar from '../components/TopBar.vue'
 import Cta from '../components/Cta.vue'

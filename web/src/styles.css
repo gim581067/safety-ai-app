@@ -40,7 +40,8 @@ a { color: inherit; }
 .icon-btn:active { background: var(--fill); }
 .icon-btn .ms { font-size: 24px; }
 .stepbar { padding: 4px 20px 0; }
-.stepbar .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--text-3); }
+.stepbar .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--text-2); }
+.dsteps6 { display: none; }
 .stepbar .kind { color: var(--blue); font-weight: 700; }
 .stepbar .line { height: 2px; background: var(--line); margin-top: 8px; border-radius: 1px; overflow: hidden; }
 .stepbar .line > span { display: block; height: 100%; background: var(--blue); transition: width .3s; }

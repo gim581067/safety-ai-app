@@ -374,6 +374,104 @@ async def fix_check(request: Request):
     return {"fixed": fixed, "sentence": str(data.get("sentence") or "").strip()[:120], "remaining": remaining_for_me()}
 
 
+PICK_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "picks": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "no": {"type": "integer", "description": "[조항 목록]의 번호"},
+                    "task": {"type": "string", "description": "이 조항과 관련된 작업 이름 (주요 작업 중 하나)"},
+                    "why": {"type": "string", "description": "왜 관련 있는지 25자 안팎 한 문장"},
+                },
+                "required": ["no", "task", "why"],
+            },
+        }
+    },
+    "required": ["picks"],
+}
+
+
+@app.post("/api/ai/pick-laws")
+async def pick_laws(request: Request):
+    """2단계: 우리 작업(하는 일·설비·물질까지)에 맞는 조항을 앱 법령 목록 안에서만 고른다.
+    낱말이 겹치는지로만 찾던 원래 방식(⭐)은 그대로 두고, AI 추천을 따로 표시한다. 조문 내용은 만들지 않는다."""
+    body = await request.json()
+    site = body.get("site") or {}
+    industry = site.get("업종")
+    if not industry:
+        bad("먼저 1단계에서 사업장 정보를 입력해 주세요.")
+    if not has_api_key():
+        bad("AI 열쇠(API 키)가 설정되어 있지 않아요. 관리자에게 알려 주세요.")
+    data = load_laws()
+    rows = data["업종별"].get(industry, [])
+    labels = [article_label(r) for r in rows]
+    if not labels:
+        return {"picks": []}
+    listing = "\n".join(
+        f"{i}. {article_label(r)} - {r.get('주요작업', '')}: {r.get('사진판단포인트', '')}" for i, r in enumerate(rows, start=1)
+    )
+    tasks = "\n".join(f"- {t}" for t in TK.task_lines(site))
+    instruction = (
+        "너는 산업안전보건 법령 안내를 돕는다. [주요 작업]을 하는 사업장에 해당하는 조항을 [조항 목록]에서만 고른다. "
+        "목록에 없는 조항이나 조문 내용을 지어내지 않는다. 작업의 하는 일·설비·물질을 보고 실제로 해당하는 것만 고르고, "
+        "애매하면 고르지 않는다. why는 그 작업의 어떤 위험 때문에 해당하는지 쉬운 말 한 문장으로 쓴다."
+    )
+    prompt = f"[업종] {industry}\n[주요 작업]\n{tasks}\n\n[조항 목록]\n{listing}"
+    try:
+        result = call_ai_json([prompt], instruction, PICK_SCHEMA, MODEL_NAME, task="법령고르기")
+    except Exception as e:
+        return ai_error(e, "법령고르기")
+    picks, seen = [], set()
+    for p in result.get("picks") or []:
+        try:
+            no = int(p.get("no"))
+        except (TypeError, ValueError):
+            continue
+        if 1 <= no <= len(labels) and labels[no - 1] not in seen:
+            seen.add(labels[no - 1])
+            picks.append({"label": labels[no - 1], "task": str(p.get("task") or "")[:40], "why": str(p.get("why") or "")[:80]})
+    return {"picks": picks, "remaining": remaining_for_me()}
+
+
+CHECK_PHOTO_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "answer": {"type": "string", "enum": ["있음", "없음", "모름"], "description": "점검 항목의 안전조치가 사진에 보이는지"},
+        "sentence": {"type": "string", "description": "사진에서 보이는 것 한 문장 (~어요 말투, 30자 안팎)"},
+    },
+    "required": ["answer", "sentence"],
+}
+
+
+@app.post("/api/ai/check-photo")
+async def check_photo(request: Request):
+    """4단계: 점검 항목 사진을 보고 있어요/없어요/모르겠어요를 '제안'만 한다. 고르는 것은 사람이 한다."""
+    from google.genai import types
+
+    body = await request.json()
+    photo = decode_photo(body.get("photo"))
+    item = str(body.get("item") or "").strip()[:200]
+    if not photo or not item:
+        bad("사진과 점검 항목이 필요해요.")
+    if not has_api_key():
+        bad("AI 열쇠(API 키)가 설정되어 있지 않아요. 관리자에게 알려 주세요.")
+    instruction = (
+        "너는 산업안전 현장 점검을 돕는다. [점검 항목]이 묻는 안전조치가 사진에서 분명히 보이면 '있음', "
+        "분명히 없거나 잘못되어 있으면 '없음', 사진으로 판단할 수 없으면 '모름'을 고른다. 확실하지 않으면 '모름'. "
+        "sentence에는 판단 근거가 된 사진 속 모습을 쉬운 한국어 한 문장으로 쓴다. 보이지 않는 것을 지어내지 않는다."
+    )
+    parts = [types.Part.from_bytes(data=R.shrink_photo(photo)[0], mime_type="image/jpeg"), f"[점검 항목] {item}"]
+    try:
+        data = call_ai_json(parts, instruction, CHECK_PHOTO_SCHEMA, MODEL_NAME, task="점검사진")
+    except Exception as e:
+        return ai_error(e, "점검사진", has_photo=True)
+    answer = data.get("answer") if data.get("answer") in ("있음", "없음", "모름") else "모름"
+    return {"answer": answer, "sentence": str(data.get("sentence") or "").strip()[:120], "remaining": remaining_for_me()}
+
+
 # ---------------- 현장 (함께 쓰는 기록) ----------------
 # 관리자 화면은 현장 코드 + 관리 열쇠(브라우저에 저장)로 연다. 근로자 화면은 현장 코드만으로 열고 읽기·제보만 한다.
 

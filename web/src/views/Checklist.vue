@@ -1,4 +1,5 @@
 <script setup>
+import { STEPS, DRAFT_NOTE } from '../steps.js'
 import { clone } from '../hazard.js'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -116,7 +117,7 @@ function start() {
 
 <template>
   <main class="page" :class="{ 'has-cta': state.checklist }">
-    <TopBar title="점검 항목" :step="{ kind: state.assess.kind + '평가', n: 2 }">
+    <TopBar title="체크리스트 만들기" :step="{ kind: state.assess.kind + '평가', n: 3 }">
       <template #right>
         <button v-if="state.checklist" type="button" class="icon-btn" :aria-label="editing ? '편집 끝내기' : '항목 편집하기'" @click="editing = !editing; editNo = null">
           <span class="ms" :class="{ fill: editing }" :style="editing ? 'color: var(--blue)' : ''">edit</span>
@@ -131,8 +132,9 @@ function start() {
 
     <template v-else>
       <section class="head">
-        <h1>{{ state.checklist ? `점검 항목 ${list.length}개를\n만들었어요` : '현장에서 확인할\n점검 항목을 만들어요' }}</h1>
-        <p>{{ state.site.업종 }} · 근로자 {{ state.site.근로자수 }}명 · {{ state.site.주요작업.join(', ') }}
+        <h1>{{ STEPS[2].name }}</h1>
+        <p>{{ STEPS[2].lead }}</p>
+        <p class="cap" style="margin-top: 6px">{{ state.site.업종 }} · 근로자 {{ state.site.근로자수 }}명 · {{ state.site.주요작업.join(', ') }}
           <router-link to="/assess/site" class="link" style="margin-left: 4px">고치기</router-link></p>
       </section>
 
@@ -181,7 +183,7 @@ function start() {
           <div class="field" style="padding-top: 0"><select v-model="adding.basis" class="select" aria-label="근거"><option value="">근거 없음</option><option v-for="l in basisLabels" :key="l" :value="l">{{ l }}</option></select></div>
           <div class="pad"><button type="submit" class="btn line sm">항목 더하기</button></div>
         </form>
-        <p class="foot">근거는 법령 표에 있는 조항에서만 골라요. "앱 목록에 없음"은 법 근거가 없다는 뜻이 아니니 국가법령정보센터에서 확인해 주세요.</p>
+        <p class="foot">{{ DRAFT_NOTE }} 근거는 법령 표에 있는 조항에서만 골라요. "앱 목록에 없음"은 법 근거가 없다는 뜻이 아니니 국가법령정보센터에서 확인해 주세요.</p>
         <div class="pad"><button type="button" class="btn line sm" @click="blankSheet"><span class="ms">print</span>빈 점검표 받기 (인쇄용 엑셀)</button></div>
       </template>
     </template>

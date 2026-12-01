@@ -1,4 +1,5 @@
 <script setup>
+import { STEPS, DRAFT_NOTE } from '../steps.js'
 import DeskResult from './desk/DeskResult.vue'
 import { isDesk } from '../desk.js'
 import { computed, onMounted, ref } from 'vue'
@@ -44,7 +45,7 @@ const ANS = [{ v: '있음', l: '있어요' }, { v: '없음', l: '없어요' }, {
 <template>
   <DeskResult v-if="isDesk" />
   <main v-else class="page has-cta">
-    <TopBar title="판정" back="/assess/risk" :step="{ kind: state.assess.kind + '평가', n: 3 }">
+    <TopBar title="위험성평가 결과" back="/assess/risk" :step="{ kind: state.assess.kind + '평가', n: 5 }">
       <template #right><button type="button" class="icon-btn" aria-label="판정 기준표" @click="showMatrix = true"><span class="ms">table_view</span></button></template>
     </TopBar>
 
@@ -81,6 +82,7 @@ const ANS = [{ v: '있음', l: '있어요' }, { v: '없음', l: '없어요' }, {
         </template>
       </template>
       <p class="foot">높음은 허용 불가로 바로 개선, 중간은 허용 불가로 7일 이내 개선, 낮음은 허용 가능이에요. 위험성은 안전조치 상태와 다치면으로 판단표가 정해요. AI 결과는 참고용이고, 최종 판단은 사업주와 안전 전문가의 확인이 필요해요.</p>
+      <p class="foot" style="padding-top: 0">{{ DRAFT_NOTE }}</p>
     </template>
 
     <Cta v-if="state.riskOriginal"><router-link to="/assess/report" class="btn">보고서 확인하기</router-link></Cta>
