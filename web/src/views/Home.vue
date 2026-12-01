@@ -118,6 +118,7 @@ async function example() {
         <div style="font-size: 14px; font-weight: 700; color: var(--blue)">최근 평가 {{ dayLabel(lastRecord.date, false) }} 마침</div>
         <h1 style="margin: 6px 0 0; font-size: 24px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em">{{ todo.length ? `고칠 것 ${todo.length}개가 남았어요` : '지금은 할 일을 다 했어요' }}</h1>
         <router-link :to="todo.length ? '/actions' : '/reassess'" class="btn" style="margin-top: 20px; height: 52px; font-size: 16px">{{ todo.length ? '조치 보러 가기' : '새 평가 시작' }}</router-link>
+        <button type="button" class="btn text" style="width: 100%; margin-top: 4px; color: var(--text-3); font-size: 14px" @click="askReset = true">처음부터 다시</button>
       </section>
 
       <template v-if="todo.length">

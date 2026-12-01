@@ -5,10 +5,12 @@ import { computed, ref } from 'vue'
 import TopBar from '../components/TopBar.vue'
 import TabBar from '../components/TabBar.vue'
 import Sheet from '../components/Sheet.vue'
+import ResetSheet from '../components/ResetSheet.vue'
 import { state, stage } from '../state.js'
 import { dayLabel, todayISO, timeAgo } from '../hazard.js'
 
 const addConsult = ref(false)
+const askReset = ref(false)
 const consultText = ref('')
 const active = computed(() => !!(state.site || state.checklist || state.riskOriginal))
 function fixed(rec) {
@@ -78,7 +80,13 @@ function saveConsult() {
     <router-link to="/share" class="row"><span class="ms lead-icon">devices</span><span class="main"><span class="t">다른 기기에서 열기·백업</span><span class="s">{{ state.siteCode ? `현장 코드 ${state.siteCode}` : '현장 코드를 만들면 근로자 화면과 함께 쓸 수 있어요' }}</span></span><span class="ms chev">chevron_right</span></router-link>
     <router-link to="/laws" class="row"><span class="ms lead-icon">gavel</span><span class="main"><span class="t">관련 법령</span></span><span class="ms chev">chevron_right</span></router-link>
 
+    <div class="band"></div>
+    <button type="button" class="row" @click="askReset = true">
+      <span class="ms lead-icon" style="color: var(--high)">restart_alt</span>
+      <span class="main"><span class="t" style="color: var(--high)">처음부터 다시</span><span class="s">하던 평가만, 또는 이 기기의 기록을 모두 지워요</span></span>
+    </button>
     <TabBar />
+    <ResetSheet v-if="askReset" @close="askReset = false" />
     <Sheet v-if="addConsult" title="근로자대표 참여 기록" @close="addConsult = false">
       <p>근로자대표가 요구하면 평가에 참여시키고 일정·범위·방법을 협의해요 (법 제36조③). 이름 대신 역할로 적어 주세요.</p>
       <div class="field"><textarea v-model="consultText" class="textarea" maxlength="200" placeholder="예: 근로자대표와 다음 정기평가 순회 점검 일정 협의 (12월 둘째 주)"></textarea></div>
