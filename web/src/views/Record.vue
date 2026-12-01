@@ -9,6 +9,7 @@ import { state, toast } from '../state.js'
 import { api, saveBlob } from '../api.js'
 import { photoStore, small } from '../photos.js'
 import { dayLabel } from '../hazard.js'
+import { rowsForReport } from '../flow.js'
 
 const route = useRoute()
 const rec = computed(() => state.records.find((r) => r.id === route.params.id))
@@ -23,7 +24,7 @@ async function excel() {
       const d = await photoStore.get(id)
       photos.push(d ? await small(d) : '')
     }
-    saveBlob(await api.file('/api/report', { rows: rec.value.rows, site: rec.value.site, interviews: rec.value.interviews, checklist: rec.value.checklist, photos, date: rec.value.date }), `위험성평가보고서_${rec.value.date}.xlsx`)
+    saveBlob(await api.file('/api/report', { rows: rowsForReport(rec.value.rows, rec.value.edits || {}), site: rec.value.site, interviews: rec.value.interviews, checklist: rec.value.checklist, photos, date: rec.value.date }), `위험성평가보고서_${rec.value.date}.xlsx`)
   } catch (e) { toast(e.message) } finally { busy.value = false }
 }
 </script>

@@ -10,7 +10,7 @@ import AiTag from '../components/AiTag.vue'
 import { state, ui, recompute, toast, resetAssessment } from '../state.js'
 import { api, saveBlob } from '../api.js'
 import { photoStore, small } from '../photos.js'
-import { blanks, adoption, finishAssessment, needsFix } from '../flow.js'
+import { blanks, adoption, finishAssessment, needsFix, rowsForReport } from '../flow.js'
 import { LANGS, LANG_KO, todayISO, keepUntil, dayLabel } from '../hazard.js'
 
 const router = useRouter()
@@ -68,7 +68,7 @@ async function excel() {
       photos.push(data ? await small(data) : '')
     }
     const blob = await api.file('/api/report', {
-      rows: rows.value, site: state.site, interviews: state.interviews, checklist: state.checklist,
+      rows: rowsForReport(rows.value, state.edits), site: state.site, interviews: state.interviews, checklist: state.checklist,
       photos, photoNames: state.riskOriginal?.사진파일, date: todayISO(),
     })
     saveBlob(blob, `위험성평가보고서_${todayISO()}.xlsx`)

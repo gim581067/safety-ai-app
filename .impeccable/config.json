@@ -1,0 +1,80 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/redesign/design/screens/V2Check.dc.html"
+        ],
+        "createdAt": "2026-12-01T14:47:18.577Z",
+        "reason": "Claude: archived canvas mockup copied for value reference only (docs/redesign/design/README says so); not shipped, shipped app is web/"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/redesign/design/screens/V2Check.dc.html"
+        ],
+        "createdAt": "2026-12-01T14:47:18.682Z",
+        "reason": "Claude: archived canvas mockup copied for value reference only (docs/redesign/design/README says so); not shipped, shipped app is web/"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/redesign/design/screens/V2DCheck.dc.html"
+        ],
+        "createdAt": "2026-12-01T14:47:18.808Z",
+        "reason": "Claude: archived canvas mockup copied for value reference only (docs/redesign/design/README says so); not shipped, shipped app is web/"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/redesign/design/screens/V2DCheck.dc.html"
+        ],
+        "createdAt": "2026-12-01T14:47:18.933Z",
+        "reason": "Claude: archived canvas mockup copied for value reference only (docs/redesign/design/README says so); not shipped, shipped app is web/"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/redesign/design/screens/V2DWork.dc.html"
+        ],
+        "createdAt": "2026-12-01T14:47:19.054Z",
+        "reason": "Claude: archived canvas mockup copied for value reference only (docs/redesign/design/README says so); not shipped, shipped app is web/"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/redesign/design/screens/V2DWork.dc.html"
+        ],
+        "createdAt": "2026-12-01T14:47:19.177Z",
+        "reason": "Claude: archived canvas mockup copied for value reference only (docs/redesign/design/README says so); not shipped, shipped app is web/"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/redesign/design/screens/V2DWorker.dc.html"
+        ],
+        "createdAt": "2026-12-01T14:47:19.302Z",
+        "reason": "Claude: archived canvas mockup copied for value reference only (docs/redesign/design/README says so); not shipped, shipped app is web/"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/redesign/design/screens/V2DWorker.dc.html"
+        ],
+        "createdAt": "2026-12-01T14:47:19.433Z",
+        "reason": "Claude: archived canvas mockup copied for value reference only (docs/redesign/design/README says so); not shipped, shipped app is web/"
+      }
+    ]
+  }
+}

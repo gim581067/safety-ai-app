@@ -113,3 +113,15 @@ export function finishAssessment() {
   state.shareLogs = [{ id: recordId + '-result', recordId, method: '결과 알림 준비', at: new Date().toISOString(), note: '근로자 결과 알림을 보낼 목록에 넣었어요' }, ...state.shareLogs]
   return { record, actions: made }
 }
+
+/** 엑셀로 보낼 줄: 사람이 고친 '고치기 전까지'(잠정 조치)와 직접 더한 대책을 넣는다 (나머지 칸은 원래 그대로) */
+export function rowsForReport(rows, edits = {}) {
+  const NAME = { '제거·대체': '없애기·바꾸기', 공학적: '설비', 관리적: '관리', 보호구: '보호구' }
+  return clone(rows).map((r) => {
+    const e = edits[r.번호] || {}
+    if (e['고치기 전까지'] !== undefined && e['고치기 전까지'] !== '') r['잠정 조치'] = e['고치기 전까지']
+    const extra = (e['더한 대책'] || []).map((x) => `${NAME[x.type] || x.type}: ${x.text}`)
+    if (extra.length) r.개선가이드 = `${r.개선가이드} (추가 대책 ${extra.join('; ')})`
+    return r
+  })
+}
