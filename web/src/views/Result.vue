@@ -1,4 +1,6 @@
 <script setup>
+import DeskResult from './desk/DeskResult.vue'
+import { isDesk } from '../desk.js'
 import { computed, onMounted, ref } from 'vue'
 import TopBar from '../components/TopBar.vue'
 import Cta from '../components/Cta.vue'
@@ -40,7 +42,8 @@ const ANS = [{ v: '있음', l: '있어요' }, { v: '없음', l: '없어요' }, {
 </script>
 
 <template>
-  <main class="page has-cta">
+  <DeskResult v-if="isDesk" />
+  <main v-else class="page has-cta">
     <TopBar title="판정" back="/assess/risk" :step="{ kind: state.assess.kind + '평가', n: 3 }">
       <template #right><button type="button" class="icon-btn" aria-label="판정 기준표" @click="showMatrix = true"><span class="ms">table_view</span></button></template>
     </TopBar>

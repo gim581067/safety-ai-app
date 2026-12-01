@@ -1,4 +1,6 @@
 <script setup>
+import DeskRecords from './desk/DeskRecords.vue'
+import { isDesk } from '../desk.js'
 import { computed, ref } from 'vue'
 import TopBar from '../components/TopBar.vue'
 import TabBar from '../components/TabBar.vue'
@@ -35,7 +37,8 @@ function saveConsult() {
 </script>
 
 <template>
-  <main class="page has-tabs">
+  <DeskRecords v-if="isDesk" />
+  <main v-else class="page has-tabs">
     <TopBar :back="false" left><template #title><span style="font-size: 22px">기록</span></template></TopBar>
 
     <div class="sec-head" style="padding-top: 4px"><h2>평가 기록</h2></div>

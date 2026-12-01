@@ -1,4 +1,6 @@
 <script setup>
+import DeskHome from './desk/DeskHome.vue'
+import { isDesk } from '../desk.js'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TabBar from '../components/TabBar.vue'
@@ -62,7 +64,8 @@ async function example() {
 </script>
 
 <template>
-  <main class="page has-tabs">
+  <DeskHome v-if="isDesk" />
+  <main v-else class="page has-tabs">
     <header class="top" style="padding-left: 12px">
       <button type="button" class="btn text" style="color: var(--text); font-size: 18px; font-weight: 700; gap: 4px" @click="askName = true">
         {{ state.siteName || '내 사업장' }}<span class="ms" style="font-size: 20px">expand_more</span>

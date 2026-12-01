@@ -1,4 +1,6 @@
 <script setup>
+import DeskActions from './desk/DeskActions.vue'
+import { isDesk } from '../desk.js'
 import { computed, ref } from 'vue'
 import TopBar from '../components/TopBar.vue'
 import TabBar from '../components/TabBar.vue'
@@ -26,7 +28,8 @@ const groups = computed(() => {
 </script>
 
 <template>
-  <main class="page has-tabs">
+  <DeskActions v-if="isDesk" />
+  <main v-else class="page has-tabs">
     <TopBar :back="false" left>
       <template #title><span style="font-size: 22px">조치</span></template>
       <template #right><router-link to="/notify" class="icon-btn" aria-label="알림 설정"><span class="ms">notifications</span></router-link></template>
