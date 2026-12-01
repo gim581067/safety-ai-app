@@ -8,7 +8,7 @@ defineProps({ current: { type: Number, default: 0 }, grid: Boolean })
     <li v-for="s in STEPS" :key="s.n" :class="{ done: current && s.n < current, cur: s.n === current }">
       <router-link :to="s.to" class="six-item">
         <span class="no num" aria-hidden="true"><span v-if="current && s.n < current" class="ms">check</span><template v-else>{{ s.n }}</template></span>
-        <span class="txt"><span class="nm">{{ s.n }}. {{ s.name }}</span><span class="ds">{{ s.desc }}</span></span>
+        <span class="txt"><span class="nm">{{ s.name }}</span><span class="ds">{{ s.desc }}</span></span>
       </router-link>
     </li>
   </ol>
