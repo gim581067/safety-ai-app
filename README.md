@@ -2,7 +2,8 @@
 
 작은 사업장도 위험성평가를 처음부터 끝까지 할 수 있게 돕는 무료 웹앱입니다. 작업을 고르고 현장을 점검하면 AI가 위험요인과 대책 초안을 만듭니다. 그 뒤 조치(완료 사진), 근로자 공유(TBM·QR·제보), 다시 평가까지 **하나의 기록**으로 이어집니다.
 
-- **사이트**: (배포 주소)
+- **사이트**: https://safety-ai-app-cyan.vercel.app
+- **저장소**: https://github.com/mn07095/safety-ai-app (배포 연결용 사본: https://github.com/gim581067/safety-ai-app)
 - **원래 앱(Streamlit)**: https://safety-ai-2026.streamlit.app · 저장소 https://github.com/lmy0830-commits/Safety-ai-helper
 - **디자인 시안**: https://claude.ai/artifact/DCE8pvCfSGzkDvmvDM1ePa (페이지 "2차 시안")
 
