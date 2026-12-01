@@ -10,9 +10,9 @@ import logging
 import os
 import re
 import time
+from functools import lru_cache
 from pathlib import Path
 
-import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
@@ -150,7 +150,7 @@ RETRY_CODES = (500, 503, 504)
 RETRY_WAITS = (3, 8)  # 첫 실패 뒤 3초, 두 번째 실패 뒤 8초 기다렸다가 다시 (최대 3번 시도)
 
 
-@st.cache_resource
+@lru_cache(maxsize=2)
 def get_client(api_key: str) -> genai.Client:
     return genai.Client(api_key=api_key)
 
@@ -162,12 +162,16 @@ def call_ai_json(
     부르기 전에 사용 횟수 제한(ai/limits.py)을 확인하고, 걸리면 쉬운 안내가 담긴 FriendlyError를 낸다.
     결과를 읽지 못하면 쉬운 안내가 담긴 FriendlyError를 낸다."""
     from ai.limits import LimitReached, check_and_count  # 서로 부르는 것을 피하려고 여기서 불러온다
+    from server.store import StoreError
 
     try:
         used = check_and_count()
     except LimitReached as e:
         logger.warning(f"AI 사용 제한 | 기능={task} | {e}")
         raise FriendlyError(str(e))
+    except StoreError as e:  # 횟수 저장소가 잠깐 안 될 때는 AI는 부르고 기록만 남긴다
+        logger.warning(f"AI 사용 횟수 저장소 연결 실패 | 기능={task} | {e}")
+        used = {"me": "?", "total": "?", "minute": "?"}
     # 실제 호출 횟수 기록 (1인당 몇 번 쓰는지 세기 위함, 사람 정보·입력 글은 남기지 않음)
     logger.info(f"AI 호출 | 기능={task} | 이 사람 오늘 {used['me']}번 | 앱 전체 오늘 {used['total']}번 | 최근 1분 {used['minute']}번")
     client = get_client(os.getenv("AI_API_KEY"))

@@ -1,4 +1,7 @@
-streamlit==1.67.0
-openpyxl
+# 서버(api/index.py)가 쓰는 Python 패키지. Vercel이 배포할 때 이 파일로 설치한다.
+fastapi==0.115.14
+openpyxl==3.1.5
 google-genai==3.2.0
 python-dotenv==1.2.4
+pillow==11.3.0
+tzdata

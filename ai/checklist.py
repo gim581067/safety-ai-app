@@ -13,8 +13,6 @@
 import json
 from pathlib import Path
 
-import streamlit as st
-
 from ai.common import MODEL_NAME, PROJECT_ROOT, FriendlyError, call_ai_json, logger
 from ai.laws import basis_candidates, candidates_text, pick_basis
 
@@ -118,10 +116,8 @@ def _to_int(value) -> int:
         return 0
 
 
-@st.cache_data(show_spinner=False, max_entries=100)
 def _ask_ai(request_text: str, system_instruction: str, model_name: str) -> list[tuple[str, int]]:
-    """같은 사업장 정보·지시문·모델이면 AI를 다시 부르지 않고 저장해 둔 결과를 쓴다.
-    오류가 나거나 항목이 모자라면 저장하지 않으므로, 다음에 누를 때 다시 시도한다."""
+    """AI에게 체크리스트를 받는다. (새 앱: "다시 만들기"가 정말 새로 만들도록 저장해 둔 결과를 쓰지 않는다)"""
     data = call_ai_json([request_text], system_instruction, RESPONSE_SCHEMA, model_name, task="체크리스트")
     try:
         raw_items = data["items"]
