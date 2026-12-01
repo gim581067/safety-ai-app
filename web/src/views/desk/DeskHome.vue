@@ -6,10 +6,12 @@ import { state, ui, stage, pullShared, toast } from '../../state.js'
 import { loadExample } from '../../flow.js'
 import { dueText, isOverdue, todayISO, dayLabel, timeAgo, hazard } from '../../hazard.js'
 import SixSteps from '../../components/SixSteps.vue'
+import ResetSheet from '../../components/ResetSheet.vue'
 import { HOME, TOTAL } from '../../steps.js'
 
 const router = useRouter()
 const busy = ref(false)
+const askReset = ref(false)
 onMounted(() => { pullShared().catch(() => {}) })
 
 const started = computed(() => !!(state.site || state.checklist || state.riskOriginal))
@@ -77,7 +79,7 @@ async function example() {
             <div class="cap" style="margin-top: 4px">{{ ui.savedAt ? `${timeAgo(ui.savedAt)} 저장 · ${stage.name}` : stage.name }}</div>
           </div>
           <div class="num" style="font-size: 14px; color: var(--text-2)">{{ stage.step }}/{{ TOTAL }} 단계{{ stage.total ? ` · 점검 ${stage.done}/${stage.total}` : '' }}</div>
-          <router-link :to="stage.to" class="dbtn soft">이어서 하기</router-link>
+          <span style="display: flex; gap: 8px"><button type="button" class="dbtn" @click="askReset = true">처음부터 다시</button><router-link :to="stage.to" class="dbtn soft">이어서 하기</router-link></span>
         </section>
 
         <section class="dcard" aria-label="해야 할 조치">
@@ -122,5 +124,6 @@ async function example() {
         </section>
       </div>
     </div>
+    <ResetSheet v-if="askReset" @close="askReset = false" />
   </main>
 </template>

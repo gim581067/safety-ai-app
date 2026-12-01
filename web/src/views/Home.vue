@@ -11,12 +11,14 @@ import { state, ui, stage, pullShared, toast } from '../state.js'
 import { loadExample } from '../flow.js'
 import { dueText, isOverdue, timeAgo, todayISO, dayLabel } from '../hazard.js'
 import SixSteps from '../components/SixSteps.vue'
+import ResetSheet from '../components/ResetSheet.vue'
 import { HOME, TOTAL } from '../steps.js'
 
 const router = useRouter()
 const askName = ref(false)
 const nameInput = ref(state.siteName)
 const busy = ref(false)
+const askReset = ref(false)
 
 onMounted(() => { pullShared().catch(() => {}) })
 
@@ -110,6 +112,7 @@ async function example() {
         <div class="progress" style="margin-top: 16px" role="progressbar" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100"><span :style="{ width: pct + '%' }"></span></div>
         <div class="cap" style="margin-top: 8px">{{ ui.savedAt ? timeAgo(ui.savedAt) + ' 저장됨' : '' }}</div>
         <router-link :to="s.to" class="btn" style="margin-top: 20px; height: 52px; font-size: 16px">{{ ctaLabel }}</router-link>
+        <button type="button" class="btn text" style="width: 100%; margin-top: 4px; color: var(--text-3); font-size: 14px" @click="askReset = true">처음부터 다시</button>
       </section>
       <section v-else style="padding: 16px 20px 24px">
         <div style="font-size: 14px; font-weight: 700; color: var(--blue)">최근 평가 {{ dayLabel(lastRecord.date, false) }} 마침</div>
@@ -148,6 +151,7 @@ async function example() {
       </section>
     </template>
     <TabBar />
+    <ResetSheet v-if="askReset" @close="askReset = false" />
 
     <Sheet v-if="askName" title="사업장 이름" @close="askName = false">
       <p>보고서와 근로자 화면 위에 보여요. 회사 내부 정보는 적지 마세요.</p>
